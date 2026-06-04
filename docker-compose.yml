@@ -1,0 +1,53 @@
+services:
+  cms-postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: cmsdb
+      POSTGRES_USER: cms
+      POSTGRES_PASSWORD: cms1234
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cms -d cmsdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    volumes:
+      - cms-postgres-data:/var/lib/postgresql/data
+    networks:
+      - cms-network
+
+  cms-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    depends_on:
+      cms-postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://cms-postgres:5432/cmsdb
+      SPRING_DATASOURCE_USERNAME: cms
+      SPRING_DATASOURCE_PASSWORD: cms1234
+    ports:
+      - "8080:8080"
+    networks:
+      - cms-network
+
+  cms-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    depends_on:
+      - cms-backend
+    ports:
+      - "5173:5173"
+    networks:
+      - cms-network
+
+networks:
+  cms-network:
+    driver: bridge
+
+volumes:
+  cms-postgres-data:

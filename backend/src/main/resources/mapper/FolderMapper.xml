@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cms.folder.FolderMapper">
+
+    <resultMap id="FolderResultMap" type="com.cms.folder.Folder">
+        <id property="id" column="id"/>
+        <result property="folderCode" column="folder_code"/>
+        <result property="parentFolderCode" column="parent_folder_code"/>
+        <result property="title" column="title"/>
+        <result property="description" column="description"/>
+        <result property="active" column="active"/>
+        <result property="sort" column="sort"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <select id="selectRootFolders" resultMap="FolderResultMap">
+        SELECT id, folder_code, parent_folder_code, title, description, active, sort,
+               created_by, created_at, updated_by, updated_at, del_flag
+        FROM cms_folder
+        WHERE parent_folder_code = '-1'
+          AND active = TRUE
+          AND del_flag = FALSE
+        ORDER BY sort
+    </select>
+
+    <select id="selectChildren" resultMap="FolderResultMap">
+        SELECT id, folder_code, parent_folder_code, title, description, active, sort,
+               created_by, created_at, updated_by, updated_at, del_flag
+        FROM cms_folder
+        WHERE parent_folder_code = #{folderCode}
+          AND active = TRUE
+          AND del_flag = FALSE
+        ORDER BY sort
+    </select>
+</mapper>
